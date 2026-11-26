@@ -1,5 +1,5 @@
 /* Fonctionnement hors ligne : la page se charge depuis le réseau si possible, sinon depuis la copie gardée. */
-const CACHE = 'carnet-v1';
+const CACHE = 'carnet-v2';
 const FICHIERS = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
