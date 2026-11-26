@@ -1,0 +1,735 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Carnet de Muscu</title>
+<meta name="theme-color" content="#111718">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Carnet">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: une colonne d'outil pour le téléphone à la salle, les disques de barre comme seul ornement. */
+:root {
+  --bg: #e9eeee; --surface: #fbfcfc; --sunk: #dde4e4; --fg: #15201f; --muted: #566664; --line: #c6d0cf;
+  --accent: #1c47c4; --on-accent: #ffffff;
+  --ok: #17693f; --ok-bg: #d5ecdf; --warn: #805300; --warn-bg: #f6e6bf; --bad: #a92a22; --bad-bg: #f8dbd7;
+  --p25: #d3302b; --p20: #2456d6; --p15: #e9b816; --p10: #2f9457; --p5: #f4f6f6; --p2: #5f6b6a;
+  --display: "Barlow Condensed", "Arial Narrow", sans-serif; --body: "IBM Plex Sans", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #111718; --surface: #1a2223; --sunk: #0c1112; --fg: #e8eeed; --muted: #9dabaa; --line: #303c3d;
+  --accent: #86a6ff; --on-accent: #0b1430;
+  --ok: #7fd6a4; --ok-bg: #173527; --warn: #eec567; --warn-bg: #3a2d0c; --bad: #ff9c92; --bad-bg: #431a17;
+  color-scheme: dark;
+} }
+:root[data-theme="dark"] {
+  --bg: #111718; --surface: #1a2223; --sunk: #0c1112; --fg: #e8eeed; --muted: #9dabaa; --line: #303c3d;
+  --accent: #86a6ff; --on-accent: #0b1430;
+  --ok: #7fd6a4; --ok-bg: #173527; --warn: #eec567; --warn-bg: #3a2d0c; --bad: #ff9c92; --bad-bg: #431a17;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 400 15px/1.45 var(--body); -webkit-text-size-adjust: 100%; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.page { max-width: 680px; margin: 0 auto; padding-block: 14px 72px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 16px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 700; margin: 0; line-height: 1.05; text-wrap: balance; }
+h1 { font-size: 30px; letter-spacing: .01em; }
+h2 { font-size: 25px; }
+h3 { font-size: 21px; }
+p { margin: 0; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+header { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); display: grid; gap: 8px; padding-block: 4px 8px; }
+nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; background: var(--sunk); padding: 3px; border-radius: 9px; }
+nav button { border: 0; background: none; padding: 8px 4px; border-radius: 7px; font-weight: 600; color: var(--muted); }
+nav button[aria-current="page"] { background: var(--surface); color: var(--fg); }
+.page, .stack { grid-template-columns: minmax(0, 1fr); }
+.stack { display: grid; gap: 12px; min-width: 0; }
+.seance { display: grid; gap: 4px; width: 100%; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+.seance-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 99px; background: var(--sunk); color: var(--muted); white-space: nowrap; }
+.tag.next { background: var(--accent); color: var(--on-accent); }
+.tag.hausse { background: var(--ok-bg); color: var(--ok); }
+.tag.maintien { background: var(--warn-bg); color: var(--warn); }
+.tag.baisse { background: var(--bad-bg); color: var(--bad); }
+.exo { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: grid; gap: 10px; min-width: 0; }
+.exo-top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.bloc { font-family: var(--display); font-weight: 700; color: var(--muted); margin-right: 5px; }
+.serie { display: grid; gap: 6px; padding-top: 10px; border-top: 1px solid var(--line); }
+.saisie { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.saisie label { display: inline-flex; align-items: center; gap: 4px; }
+.num { width: 76px; padding: 8px 6px; font-size: 17px; font-weight: 600; text-align: center; border: 1px solid var(--line); border-radius: 7px; background: var(--bg); font-variant-numeric: tabular-nums; }
+.etats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.etats button { border: 1px solid var(--line); background: none; border-radius: 7px; padding: 8px 2px; font-size: 13px; font-weight: 600; color: var(--muted); min-height: 40px; }
+.etats button[aria-pressed="true"][data-st="facile"], .etats button[aria-pressed="true"][data-st="ok"] { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+.etats button[aria-pressed="true"][data-st="dur"] { background: var(--warn-bg); color: var(--warn); border-color: var(--warn); }
+.etats button[aria-pressed="true"][data-st="rate"] { background: var(--bad-bg); color: var(--bad); border-color: var(--bad); }
+.barre { display: flex; align-items: center; gap: 2px; font-size: 12px; color: var(--muted); flex-wrap: wrap; min-height: 22px; }
+.barre .axe { width: 16px; height: 4px; background: var(--p2); border-radius: 2px; }
+.d { width: 6px; border-radius: 2px; border: 1px solid var(--p2); }
+.d25 { height: 22px; background: var(--p25); } .d20 { height: 22px; background: var(--p20); } .d15 { height: 19px; background: var(--p15); }
+.d10 { height: 16px; background: var(--p10); } .d5 { height: 12px; background: var(--p5); } .d2 { height: 9px; background: var(--p2); }
+.barre span.txt { margin-left: 6px; }
+.btn { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 10px 14px; font-weight: 600; }
+.btn.main { background: var(--accent); border-color: var(--accent); color: var(--on-accent); width: 100%; padding: 13px; }
+.btn.mini { padding: 6px 10px; font-size: 13px; }
+.btn.danger { color: var(--bad); border-color: var(--bad); }
+.check { display: flex; gap: 10px; align-items: center; padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.check input { width: 20px; height: 20px; flex: none; accent-color: var(--accent); }
+.tuiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.tuile { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.tuile b { display: block; font-family: var(--display); font-size: 24px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+select { width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.graph { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
+.graph svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
+.graph text { font: 12px var(--body); fill: var(--muted); }
+.bulle { position: absolute; pointer-events: none; background: var(--fg); color: var(--bg); font-size: 12px; padding: 4px 8px; border-radius: 6px; white-space: nowrap; transform: translate(-50%, -115%); }
+.scroll { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 14px; }
+th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-size: 12px; font-weight: 600; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+td.nom { font-weight: 600; }
+.rms { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; }
+.rms label { display: grid; gap: 3px; font-size: 13px; color: var(--muted); }
+.rms .num { width: 100%; color: var(--fg); }
+.ligne { display: flex; justify-content: space-between; gap: 10px; align-items: center; padding-block: 10px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.vide { background: var(--surface); border: 1px dashed var(--line); border-radius: 10px; padding: 22px 16px; display: grid; gap: 6px; }
+#toast { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--fg); color: var(--bg); padding: 8px 14px; border-radius: 8px; font-size: 14px; max-width: calc(100% - 32px); z-index: 20; }
+</style>
+
+<div class="page">
+  <header>
+    <h1>Carnet de Muscu</h1>
+    <nav aria-label="Vues">
+      <button id="nav-seance" data-vue="seance">Séance</button>
+      <button id="nav-progres" data-vue="progres">Progrès</button>
+      <button id="nav-charges" data-vue="charges">Charges</button>
+    </nav>
+  </header>
+  <main id="app" class="stack">
+    <div class="vide"><h3>Chargement du programme</h3><p class="muted">Tes séances et tes charges vont apparaître ici.</p></div>
+  </main>
+</div>
+<div id="toast" hidden></div>
+
+<script>
+/* ---- Calculs ---- */
+const arrondi = x => Math.round(x / 2.5) * 2.5;
+const e1rm = (kg, reps) => reps <= 1 ? kg : kg * (1 + reps / 30);
+const repsMax = (rm, kg) => 30 * (rm / kg - 1);
+
+/* Charge au 2,5 kg le plus proche ; à égalité on prend le plus léger. */
+const chargePct = (pct, rm) => Math.round(pct * rm / 250 - 1e-6) * 2.5;
+
+function cibles(e, rms = {}) {
+  if (e.t === 'vague') {
+    const rm = Number(rms[e.rm]) || null;
+    return e.sem[e.w].map((reps, i) => ({ reps, pct: e.pcts[e.w][i], kg: rm ? chargePct(e.pcts[e.w][i], rm) + (e.ajust || 0) : null }));
+  }
+  if (e.t === 'fixe') return Array.from({ length: e.series }, () => ({ reps: e.reps, kg: e.base }));
+  return [];
+}
+
+/* Séries de 10 après le travail lourd : notées, mais sans effet sur la progression. */
+function reculs(e, rms = {}) {
+  const rm = Number(rms[e.rm]) || null;
+  if (!e.recul || !rm) return [];
+  const pct = e.recul.pcts[e.w];
+  return Array.from({ length: e.recul.series }, () => ({ reps: e.recul.reps, pct, kg: chargePct(pct, rm) + (e.ajust || 0), recul: true }));
+}
+
+function etatFinal(s) { return Number(s.reps) < s.cible ? 'rate' : s.st; }
+
+/* Règle d'adaptation : réussi = on avance, un échec = on refait, échecs répétés = -5 %. */
+function ajuster(e, res, match, rms = {}) {
+  const n = { ...e };
+  const etats = res.map(etatFinal);
+  const rates = etats.filter(x => x === 'rate').length;
+  const fin = kg => `${String(kg).replace('.', ',')} kg`;
+  const vague = e.t === 'vague';
+  if (vague && !Number(rms[e.rm])) return { exo: n, type: 'maintien', txt: 'Séance notée. Entre ton RM dans Charges pour calculer la suite.' };
+  if (!vague && n.base == null) { const kg = res.map(s => Number(s.kg)).find(Boolean); if (kg) n.base = kg; }
+  if (!vague && n.base == null) return { exo: n, type: 'maintien', txt: 'Charge à renseigner' };
+
+  if (rates >= 2 || (rates === 1 && (e.echecs || 0) >= 1)) {
+    if (match) { n.echecs = 0; return { exo: n, type: 'maintien', txt: 'Semaine de match : même charge la prochaine fois' }; }
+    n.echecs = 0;
+    if (vague) {
+      const baisse = arrondi(Math.max(...cibles(e, rms).map(c => c.kg)) * 0.05);
+      n.ajust = (e.ajust || 0) - baisse;
+      return { exo: n, type: 'baisse', txt: `Échecs répétés : charges baissées de ${fin(baisse)}` };
+    }
+    n.base = arrondi(n.base * 0.95);
+    return { exo: n, type: 'baisse', txt: `Échecs répétés : charge à ${fin(n.base)}` };
+  }
+  if (rates === 1) { n.echecs = (e.echecs || 0) + 1; return { exo: n, type: 'maintien', txt: 'Une série manquée : on refait la même séance' }; }
+  n.echecs = 0;
+  if (etats.every(x => x === 'dur')) return { exo: n, type: 'maintien', txt: 'Tout était dur : on consolide la même charge' };
+
+  const bonus = etats.every(x => x === 'facile') ? e.inc : 0;
+  if (vague) {
+    n.ajust = (e.ajust || 0) + bonus;
+    if (e.w < e.sem.length - 1) {
+      n.w = e.w + 1;
+      return { exo: n, type: 'hausse', txt: `Réussi : séance ${n.w + 1} sur ${e.sem.length}, départ à ${fin(cibles(n, rms)[0].kg)}` };
+    }
+    n.w = 0; n.ajust += e.pasCycle;
+    return { exo: n, type: 'hausse', fin: true, txt: `Bloc terminé : +${fin(e.pasCycle + bonus)} au prochain bloc.` };
+  }
+  n.base += e.inc + bonus;
+  return { exo: n, type: 'hausse', txt: `Réussi : prochaine charge ${fin(n.base)}` };
+}
+
+function disques(kg) {
+  let cote = (kg - 20) / 2; const out = [];
+  if (!(cote > 0)) return out;
+  for (const d of [25, 20, 15, 10, 5, 2.5, 1.25]) while (cote >= d - 1e-9) { out.push(d); cote -= d; }
+  return out;
+}
+
+/* ---- Lecture des charges ---- */
+const verdict = res => res < 1.5 ? 'Très lourd' : res <= 4.5 ? 'Zone force' : 'Léger';
+function lecture(rm, kg, reps) {
+  const res = repsMax(rm, kg) - reps;
+  return { pct: Math.round(kg / rm * 100), res };
+}
+
+if (typeof module !== 'undefined') module.exports = { cibles, ajuster, disques, e1rm, lecture, arrondi };
+
+/* ---- Application ---- */
+if (typeof document !== 'undefined') {
+const RM = { squat: 'Back squat', front: 'Front squat', clean: 'Power clean', hang: 'Hang power clean', dc: 'DC', incline: 'DC incliné', rowing: 'Rowing' };
+const ORDRE = ['haut1', 'jambes', 'haut2'];
+const ETATS = [['facile', 'Facile'], ['ok', 'Réussie'], ['dur', 'Dure'], ['rate', 'Ratée']];
+const SHEET = '1-2YzVvFjYrh6z4NuJ9FUZ0NqWWqnfSYYdLxIolzTtio', CO = 'Google Sheets';
+const S = { seances: [], journal: [], rm: {}, charge: false, vue: 'seance', ouverte: null, bilan: null, exoId: null, annuler: false, envoi: false, sheet: {} };
+let db = null, differe = false;
+const app = document.getElementById('app');
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nb = x => String(x).replace('.', ',');
+const lire = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+const ecrire = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const dateFr = d => new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+/* Date de la séance : le jour où la première série est saisie (pas celui de « Terminer »). Un choix manuel est gardé à midi UTC, comme les séances déjà datées à la main. */
+const jourLocal = d => { const x = new Date(d); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
+const dateSeance = br => br.date ? br.date + 'T12:00:00.000Z' : (br.debut || new Date().toISOString());
+const marque = () => { if (S.brouillon && !S.brouillon.debut && !S.brouillon.date) S.brouillon.debut = new Date().toISOString(); };
+/* Un emplacement à rotation contient plusieurs exercices ; seul celui en cours compte pour la séance. */
+const actif = e => e.variantes ? { ...e.variantes[e.v], code: e.code } : e;
+const exos = s => s.blocs.flatMap(b => b.exos.map(e => ({ ...actif(e), bloc: b.bloc })));
+const tousExos = s => s.blocs.flatMap(b => b.exos.flatMap(e => e.variantes || [e]));
+const remplace = (slot, exo, fini) => !slot.variantes ? exo : {
+  ...slot, variantes: slot.variantes.map((x, i) => i === slot.v ? exo : x), v: fini ? (slot.v + 1) % slot.variantes.length : slot.v
+};
+
+function toast(t) {
+  const el = document.getElementById('toast'); el.textContent = t; el.hidden = false;
+  clearTimeout(toast.t); toast.t = setTimeout(() => { el.hidden = true; }, 3500);
+}
+
+/* Après une série ratée : on ne monte plus. 2 reps manquées ou plus : -5 % sur la série suivante. */
+function recale(id) {
+  const e = exos(S.seances.find(x => x.id === S.ouverte)).find(x => x.id === id), prevues = cibles(e, S.rm);
+  let cap = null;
+  S.brouillon.vals[id].series.forEach((s, i) => {
+    if (s.recul) return;
+    const p = prevues[i]?.kg;
+    s.repli = false;
+    if (!s.st && !s.touche && p != null) { s.kg = cap == null ? p : Math.min(p, cap); s.repli = cap != null && cap < p; }
+    if (s.st === 'rate' || Number(s.reps) < s.cible) {
+      const kg = Number(String(s.kg).replace(',', '.'));
+      if (kg) cap = s.cible - Number(s.reps) >= 2 ? arrondi(kg * 0.95) : kg;
+    }
+  });
+}
+
+function nouveauBrouillon(s) {
+  const vals = {};
+  for (const e of exos(s)) vals[e.id] = e.t === 'libre' ? { fait: false } : { series: [...cibles(e, S.rm), ...reculs(e, S.rm)].map(c => ({ kg: c.kg ?? '', reps: c.reps, cible: c.reps, pct: c.pct ?? null, recul: !!c.recul, st: null })) };
+  return { seanceId: s.id, match: false, debut: null, date: null, vals };
+}
+
+function ouvrir(id) {
+  const s = S.seances.find(x => x.id === id); if (!s) return;
+  const br = lire('brouillon');
+  S.brouillon = br && br.seanceId === id && exos(s).every(e => br.vals[e.id]) ? br : nouveauBrouillon(s);
+  S.ouverte = id; S.bilan = null; render(); scrollTo(0, 0);
+}
+
+/* ---- Vues ---- */
+function vueListe() {
+  const lundi = new Date(); lundi.setHours(0, 0, 0, 0); lundi.setDate(lundi.getDate() - (lundi.getDay() + 6) % 7);
+  const semaine = S.journal.filter(j => new Date(j.date) >= lundi);
+  const priorite = ORDRE.find(id => !semaine.some(j => j.seanceId === id));
+  return `<p class="muted">Cette semaine : ${semaine.length} séance${semaine.length > 1 ? 's' : ''}</p>` + S.seances.map(s => {
+    const der = S.journal.find(j => j.seanceId === s.id);
+    const noms = exos(s).filter(e => e.t === 'vague').map(e => `${e.nom} (séance ${e.w + 1}/${e.sem.length})`).join(' · ');
+    return `<button class="seance" id="s-${s.id}" data-ouvrir="${s.id}">
+      <span class="seance-top"><h2>${esc(s.nom)}</h2>${s.id === priorite ? '<span class="tag next">Priorité</span>' : s.id === 'haut2' ? '<span class="tag">Si tu as le temps</span>' : ''}</span>
+      <span class="muted small">${esc(noms)}</span>
+      <span class="muted small">${der ? 'Dernière fois le ' + dateFr(der.date) : 'Pas encore enregistrée'}</span></button>`;
+  }).join('');
+}
+
+function ligneDisques(kg) {
+  const ds = disques(Number(kg));
+  if (!ds.length) return Number(kg) === 20 ? 'Barre seule' : '';
+  const cls = d => d >= 5 ? 'd' + d : 'd2';
+  return `<i class="axe"></i>${ds.map(d => `<i class="d ${cls(d)}"></i>`).join('')}<span class="txt">${ds.map(nb).join(' + ')} par côté</span>`;
+}
+
+function vueExo(e) {
+  const v = S.brouillon.vals[e.id];
+  if (!v) return '';
+  const tete = `<span><span class="bloc">${esc(e.code || '')}</span><strong>${esc(e.nom)}</strong></span>`;
+  if (e.t === 'libre') return `<label class="check" for="fait-${e.id}"><input type="checkbox" id="fait-${e.id}" data-fait="${e.id}" ${v.fait ? 'checked' : ''}><span>${tete}${e.note ? `<br><span class="muted small">${esc(e.note)}</span>` : ''}</span></label>`;
+  const unite = e.unite === 's' ? 's' : 'reps';
+  const position = e.t === 'vague' ? `<span class="tag">Séance ${e.w + 1} sur ${e.sem.length}</span>` : '';
+  const rows = v.series.map((s, i) => `<div class="serie">
+    <div class="saisie"><span class="small muted">${s.recul ? 'Série de 10' : `Série ${i + 1}`}${s.pct ? ` · ${nb(s.pct)} %` : ''}</span>
+      <label for="kg-${e.id}-${i}"><input class="num" id="kg-${e.id}-${i}" inputmode="decimal" data-exo="${e.id}" data-i="${i}" data-champ="kg" value="${esc(s.kg)}"> kg</label>
+      <label for="re-${e.id}-${i}"><input class="num" id="re-${e.id}-${i}" inputmode="numeric" data-exo="${e.id}" data-i="${i}" data-champ="reps" value="${esc(s.reps)}"> ${unite}</label>
+    </div>
+    ${s.repli ? '<p class="small muted">Charge ajustée après la série ratée.</p>' : ''}
+    ${e.barre ? `<div class="barre" id="bar-${e.id}-${i}">${ligneDisques(s.kg)}</div>` : ''}
+    <div class="etats">${ETATS.map(([k, l]) => `<button data-exo="${e.id}" data-i="${i}" data-st="${k}" aria-pressed="${s.st === k}">${l}</button>`).join('')}</div>
+  </div>`).join('');
+  return `<section class="exo"><div class="exo-top">${tete}${position}</div>
+    ${e.note ? `<p class="muted small">${esc(e.note)}</p>` : ''}${rows}
+    <button class="btn mini" data-tout="${e.id}">Tout réussi</button></section>`;
+}
+
+function vueSeance() {
+  const s = S.seances.find(x => x.id === S.ouverte);
+  return `<div class="seance-top"><h2>${esc(s.nom)}</h2><button class="btn mini" data-fermer="1">Retour</button></div>
+    <label class="check" for="match"><input type="checkbox" id="match" ${S.brouillon.match ? 'checked' : ''}><span>Match dimanche<br><span class="muted small">Un échec ne fera pas baisser la charge.</span></span></label>
+    <div class="ligne"><span>Date de la séance<br><span class="muted small">Automatique : le jour où tu saisis la première série. Ne touche à rien, sauf si tu enregistres après coup.</span></span><input type="date" id="date-seance" class="num" style="width:auto" max="${jourLocal(new Date())}" value="${jourLocal(dateSeance(S.brouillon))}" aria-label="Date de la séance"></div>
+    ${exos(s).map(vueExo).join('')}
+    <button class="btn main" data-terminer="1" ${S.envoi ? 'disabled' : ''}>Terminer et calculer la suite</button>`;
+}
+
+function vueBilan() {
+  return `<h2>Prochaine séance</h2>${S.bilan.map(l => `<div class="exo"><div class="exo-top"><strong>${esc(l.nom)}</strong><span class="tag ${l.type}">${{ hausse: 'Hausse', maintien: 'Même charge', baisse: 'Baisse' }[l.type]}</span></div><p class="muted small">${esc(l.txt)}</p></div>`).join('') || '<div class="vide"><p>Aucune série enregistrée.</p></div>'}
+    ${etatSheet(S.sheet.etat === 'erreur')}
+    <button class="btn main" data-fermer="1">Retour aux séances</button>`;
+}
+
+function etatSheet(bouton) {
+  return '';
+  const att = S.journal.filter(j => !j.sheet).length, e = S.sheet;
+  const txt = e.etat === 'envoi' ? 'Envoi vers ton Google Sheet…'
+    : e.etat === 'erreur' ? `${e.msg} Tes séances restent enregistrées dans le carnet.`
+    : e.etat === 'ok' ? 'Ton Google Sheet est à jour (onglet Journal).'
+    : att ? `${att} séance${att > 1 ? 's' : ''} à envoyer vers ton Google Sheet.` : '';
+  return `${txt ? `<p class="muted small" role="status">${esc(txt)}</p>` : ''}${bouton ? `<button class="btn mini" data-sheet="1" ${e.etat === 'envoi' ? 'disabled' : ''}>Mettre à jour mon Sheet</button>` : ''}`;
+}
+
+function points(id) {
+  return S.journal.slice().reverse().flatMap(j => {
+    const l = j.lignes.find(x => x.exoId === id); if (!l) return [];
+    const ss = l.series.filter(s => !s.recul && Number(s.kg) && Number(s.reps));
+    if (!ss.length) return [];
+    const best = ss.reduce((a, s) => { const v = l.unite === 's' ? Number(s.kg) : e1rm(Number(s.kg), Number(s.reps)); return v > a.v ? { v, kg: s.kg, reps: s.reps } : a; }, { v: 0 });
+    return [{ d: j.date, v: Math.round(best.v), kg: best.kg, reps: best.reps }];
+  });
+}
+
+function graphique(pts, ref) {
+  if (!pts.length) return '<div class="vide"><h3>Pas encore de courbe</h3><p class="muted">Termine une séance avec cet exercice pour voir le premier point.</p></div>';
+  const W = 640, H = 240, g = 42, d = 14, h = 14, b = 28;
+  const vals = pts.map(p => p.v).concat(ref ? [ref] : []);
+  const pas = Math.max(...vals) - Math.min(...vals) > 60 ? 20 : Math.max(...vals) - Math.min(...vals) > 25 ? 10 : 5;
+  const min = Math.floor((Math.min(...vals) - 1) / pas) * pas, max = Math.ceil((Math.max(...vals) + 1) / pas) * pas;
+  const x = i => pts.length === 1 ? (g + W - d) / 2 : g + i * (W - g - d) / (pts.length - 1);
+  const y = v => H - b - (v - min) * (H - b - h) / (max - min);
+  let grille = '';
+  for (let v = min; v <= max; v += pas) grille += `<line x1="${g}" x2="${W - d}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${g - 8}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+  const ligne = pts.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(p.v).toFixed(1)}`).join(' ');
+  const aire = pts.length > 1 ? `<path d="${ligne} L${x(pts.length - 1)} ${H - b} L${x(0)} ${H - b} Z" fill="var(--accent)" opacity=".1"/>` : '';
+  const dates = [0, pts.length - 1].filter((v, i, a) => a.indexOf(v) === i).map(i => `<text x="${x(i)}" y="${H - 8}" text-anchor="${pts.length === 1 ? 'middle' : i ? 'end' : 'start'}">${dateFr(pts[i].d)}</text>`).join('');
+  const refl = ref ? `<line x1="${g}" x2="${W - d}" y1="${y(ref)}" y2="${y(ref)}" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${W - d}" y="${y(ref) - 6}" text-anchor="end">RM ${ref}</text>` : '';
+  const dern = pts.length - 1;
+  const graph = `<div class="graph" id="graph"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Évolution sur ${pts.length} séances">${grille}${refl}${aire}
+    ${pts.length > 1 ? `<path d="${ligne}" fill="none" stroke="var(--accent)" stroke-width="2"/>` : ''}
+    <circle id="curseur" cx="${x(dern)}" cy="${y(pts[dern].v)}" r="5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/>${dates}</svg><div class="bulle" id="bulle" hidden></div></div>`;
+  S.geo = pts.map((p, i) => ({ x: x(i), y: y(p.v), p })); S.W = W; S.H = H;
+  return graph;
+}
+
+function vueProgres() {
+  const tous = S.seances.flatMap(tousExos).filter(e => e.t !== 'libre');
+  if (!tous.length) return '';
+  const e = tous.find(x => x.id === S.exoId) || tous[0]; S.exoId = e.id;
+  const pts = points(e.id), rm = e.rm ? Number(S.rm[e.rm]) || null : null, iso = e.unite === 's';
+  const best = pts.length ? Math.max(...pts.map(p => p.v)) : null, der = pts[pts.length - 1];
+  const hist = S.journal.map((j, i) => {
+    const ok = j.lignes.filter(l => l.series.length);
+    return `<div class="ligne"><span><strong>${esc(j.nom)}</strong> <span class="muted small">${dateFr(j.date)}${j.match ? ' · match' : ''}</span><br><span class="muted small">${ok.length} exercice${ok.length > 1 ? 's' : ''}</span></span>
+      ${i === 0 ? (S.annuler ? `<button class="btn mini danger" data-annuler="2">Confirmer l'annulation</button>` : `<button class="btn mini" data-annuler="1">Annuler</button>`) : ''}</div>`;
+  }).join('');
+  return `<label class="small muted" for="exo-choix">Exercice</label>
+    <select id="exo-choix">${tous.map(x => `<option value="${x.id}" ${x.id === e.id ? 'selected' : ''}>${esc(x.nom)}</option>`).join('')}</select>
+    <div class="tuiles">
+      <div class="tuile"><b>${best ?? '–'}${best ? ' kg' : ''}</b><span class="small muted">${iso ? 'Meilleure charge' : 'Meilleur 1RM estimé'}</span></div>
+      <div class="tuile"><b>${rm ? rm + ' kg' : '–'}</b><span class="small muted">RM renseigné</span></div>
+      <div class="tuile"><b>${der ? nb(der.kg) + ' kg' : '–'}</b><span class="small muted">${der ? `Dernière meilleure série × ${der.reps}` : 'Dernière meilleure série'}</span></div>
+    </div>
+    <h3>${iso ? 'Charge maximale par séance' : '1RM estimé par séance (kg)'}</h3>
+    ${graphique(pts, iso ? null : rm)}
+    ${!iso ? '<p class="muted small">Estimé avec la formule d\'Epley sur la meilleure série. Sur des séries avec des reps en réserve, le chiffre reste sous ton vrai RM.</p>' : ''}
+    <h3>Historique</h3><div>${hist || '<p class="muted">Tes séances terminées apparaîtront ici.</p>'}</div>
+    `;
+}
+
+function vueCharges() {
+  const rows = S.seances.flatMap(tousExos).filter(e => e.t !== 'libre').map(e => {
+    const rm = e.rm ? Number(S.rm[e.rm]) || null : null;
+    const cs = cibles(e, S.rm).filter(c => c.kg != null);
+    const iso = e.unite === 's';
+    const dix = reculs(e, S.rm);
+    const detail = (cs.length ? cs.map(c => `${c.reps}${iso ? 's' : ''} × ${nb(c.kg)}`).join(' / ') : 'À renseigner') + (dix.length ? ` + ${dix.length} × 10 à ${nb(dix[0].kg)}` : '');
+    const ls = rm && !iso ? cs.map(c => lecture(rm, c.kg, c.reps)) : [];
+    const resMoy = ls.length ? ls.reduce((a, l) => a + l.res, 0) / ls.length : null;
+    return `<tr><td class="nom">${esc(e.nom)}</td><td><input class="num" id="base-${e.id}" inputmode="decimal" data-base="${e.id}" value="${e.t === 'vague' ? (e.ajust || 0) : e.base ?? ''}" aria-label="Réglage ${esc(e.nom)}"></td><td>${detail}</td>
+      <td>${ls.length ? ls.map(l => l.pct + ' %').join(' / ') : '–'}</td><td>${resMoy == null ? '–' : Math.round(resMoy)}</td><td>${ls.length ? verdict(resMoy) : (rm || iso ? '–' : 'RM manquant')}</td></tr>`;
+  }).join('');
+  return `<h2>Tes RM</h2>
+    <div class="rms">${Object.entries(RM).map(([k, l]) => `<label for="rm-${k}">${l}<input class="num" id="rm-${k}" inputmode="decimal" data-rm="${k}" value="${esc(S.rm[k] ?? '')}" placeholder="kg"></label>`).join('')}</div>
+    <h2>Charges prévues</h2>
+    <div class="scroll"><table><thead><tr><th>Exercice</th><th>Réglage (kg)</th><th>Prochaines séries</th><th>% RM</th><th>Réserve</th><th>Lecture</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="muted small">La réserve est le nombre moyen de reps qu'il te resterait à la fin de la série, d'après la formule d'Epley. Zone force : environ 2 à 4 reps de marge. Ce calcul dépend de RM à jour. Réglage : kilos ajoutés ou retirés aux charges calculées depuis ton RM, ou charge directe pour les exercices sans %.</p>`;
+}
+
+function render() {
+  if (document.activeElement?.tagName === 'INPUT' && app.contains(document.activeElement)) { differe = true; return; }
+  for (const v of ['seance', 'progres', 'charges']) {
+    const b = document.getElementById('nav-' + v);
+    v === S.vue ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
+  }
+  if (S.login) { app.innerHTML = vueLogin(); return; }
+  if (!db) { app.innerHTML = `<div class="vide"><h3>${S.indispo ? 'Connexion nécessaire' : 'Chargement du programme'}</h3><p class="muted">${S.indispo ? 'Ouvre cette page depuis ton compte Claude pour retrouver tes séances et enregistrer tes charges.' : 'Tes séances et tes charges vont apparaître ici.'}</p></div>`; return; }
+  if (!S.charge) return;
+  if (!S.seances.length) { app.innerHTML = '<div class="vide"><h3>Aucune séance pour l\'instant</h3><p class="muted">Ton programme apparaîtra ici dès qu\'il sera importé depuis ton Sheet.</p></div>'; return; }
+  if (S.vue === 'progres') app.innerHTML = vueProgres();
+  else if (S.vue === 'charges') app.innerHTML = vueCharges();
+  else app.innerHTML = S.bilan ? vueBilan() : S.ouverte ? vueSeance() : vueListe();
+}
+
+/* ---- Enregistrement ---- */
+async function terminer() {
+  if (S.envoi) return;
+  const s = S.seances.find(x => x.id === S.ouverte), br = S.brouillon;
+  const incomplet = exos(s).find(e => { const ss = br.vals[e.id]?.series?.filter(x => !x.recul); return ss?.some(x => x.st) && ss.some(x => !x.st); });
+  if (incomplet) { toast(`Valide toutes les séries de ${incomplet.nom}.`); return; }
+  const lignes = [], bilan = [], avant = JSON.parse(JSON.stringify(s)), apres = JSON.parse(JSON.stringify(s));
+  for (const bloc of apres.blocs) bloc.exos = bloc.exos.map(slot => {
+    const e = actif(slot), v = br.vals[e.id];
+    if (e.t === 'libre') { if (v?.fait) lignes.push({ exoId: e.id, nom: e.nom, series: [] }); return slot; }
+    const fortes = (v?.series || []).filter(x => !x.recul);
+    if (!fortes.some(x => x.st || Number(x.reps) < x.cible)) return slot;
+    const propre = x => ({ ...x, kg: Number(String(x.kg).replace(',', '.')) || 0, reps: Number(x.reps) || 0, st: x.st || 'ok' });
+    const series = fortes.map(propre), dix = v.series.filter(x => x.recul && x.st).map(propre);
+    const r = ajuster(e, series, br.match, S.rm);
+    const suite = remplace(slot, r.exo, r.fin);
+    if (r.fin && slot.variantes) r.txt += ` Prochain exercice : ${actif(suite).nom}.`;
+    lignes.push({ exoId: e.id, nom: e.nom, unite: e.unite || 'reps', series: [...series, ...dix], decision: r.type, txt: r.txt });
+    bilan.push({ nom: e.nom, type: r.type, txt: r.txt });
+    return suite;
+  });
+  if (!lignes.length) { toast('Valide au moins une série avant de terminer.'); return; }
+  S.envoi = true; render();
+  const id = 'j' + Date.now(), entree = { date: dateSeance(br), seanceId: s.id, nom: s.nom, match: br.match, lignes, avant };
+  let fini = false;
+  try {
+    await db.collection('journal').doc(id).set(entree);
+    await db.doc('seances/' + s.id).set(apres);
+    ecrire('brouillon', null); S.bilan = bilan; S.ouverte = null; fini = true;
+  } catch { toast('Séance non enregistrée. Vérifie ta connexion et réessaie.'); }
+  S.envoi = false; render(); scrollTo(0, 0);
+  if (fini) syncSheet({ plus: { id, ...entree } });
+}
+
+async function annulerDerniere() {
+  const j = S.journal[0]; if (!j) return;
+  let fini = false;
+  try { await db.doc('seances/' + j.seanceId).set(j.avant); await db.doc('journal/' + j.id).delete(); toast('Séance annulée, charges restaurées.'); fini = true; }
+  catch { toast('Annulation impossible. Réessaie.'); }
+  S.annuler = false; render();
+  if (fini) syncSheet({ moins: j.id });
+}
+
+/* ---- Google Sheet ---- */
+const dateSerie = iso => { const d = new Date(iso); return (Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(1899, 11, 30)) / 864e5; };
+/* Sheets lit ces cellules comme une saisie : un texte qui commence par + serait pris pour une formule. */
+const texteSheet = t => /^[=+\-@]/.test(t) ? "'" + t : t;
+
+function lignesSheet(j) {
+  const ressenti = Object.fromEntries(ETATS), match = j.match ? 'Oui' : 'Non';
+  return j.lignes.flatMap(l => {
+    const debut = [dateSerie(j.date), j.nom, l.nom], fin = [match, 'Enregistrée', j.id];
+    if (!l.series.length) return [[...debut, '', '', '', 'Fait', '', ...fin]];
+    let n = 0;
+    return l.series.map((s, i) => [...debut, s.recul ? 'Série de 10' : ++n, s.kg, s.reps, ressenti[etatFinal(s)] || '', i ? '' : texteSheet(l.txt || ''), ...fin]);
+  });
+}
+
+function erreurSheet(e) {
+  if (['absent', 'not_granted', 'capability_disabled', 'capability_removed'].includes(e?.code)) return 'Ton Sheet n\'est pas joignable depuis cet écran.';
+  if (e?.code === 'needs_reauth') return 'Reconnecte Google Sheets dans les réglages de Claude, rubrique Connecteurs.';
+  if (['server_not_connected', 'selection_required', 'server_not_found'].includes(e?.code)) return 'Google Sheets n\'est pas connecté à ton compte Claude. Ajoute-le dans les réglages, rubrique Connecteurs.';
+  if (['not_in_manifest', 'approval_required', 'consent_required', 'blocked_by_policy'].includes(e?.code)) return 'Cette page n\'a pas l\'autorisation d\'écrire dans ton Sheet.';
+  if (e?.code === 'tool_error') return 'Google a refusé l\'envoi. Vérifie que l\'onglet Journal existe toujours.';
+  return 'Envoi interrompu. Tu peux réessayer sans risque de doublon.';
+}
+
+/* Compare le carnet au Sheet : ajoute ce qui manque, marque ce qui a été annulé. La lecture d'abord évite tout doublon après un envoi incertain. */
+async function syncSheet() { return; }
+async function syncSheetAncien({ plus, moins } = {}) {
+  if (S.sheet.etat === 'envoi') return;
+  S.sheet = { etat: 'envoi' }; render();
+  try {
+    const mcp = await window.claude?.use?.('mcp').catch?.(() => null) ?? null;
+    if (!mcp) throw { code: 'absent' };
+    const lu = await mcp.callTool(CO, 'get_values', { spreadsheetId: SHEET, range: 'Journal!J:K' }, { cache: false });
+    const vals = lu.payload?.values || [], refs = new Set(vals.map(v => v[1]));
+    const liste = S.journal.filter(j => j.id !== moins);
+    if (plus && !liste.some(j => j.id === plus.id)) liste.unshift(plus);
+    const lignes = liste.filter(j => !refs.has(j.id)).reverse().flatMap(lignesSheet);
+    if (lignes.length) await mcp.callTool(CO, 'append_values', { spreadsheetId: SHEET, range: 'Journal!A1', values: lignes });
+    if (S.journal.length < 400) {
+      const ids = new Set(liste.map(j => j.id));
+      const annulees = vals.flatMap((v, i) => i && v[1] && v[0] !== 'Annulée' && !ids.has(v[1]) ? [i + 1] : []);
+      for (let i = 0; i < annulees.length;) {
+        let k = i; while (annulees[k + 1] === annulees[k] + 1) k++;
+        await mcp.callTool(CO, 'update_values', { spreadsheetId: SHEET, range: `Journal!J${annulees[i]}:J${annulees[k]}`, values: annulees.slice(i, k + 1).map(() => ['Annulée']) });
+        i = k + 1;
+      }
+    }
+    await Promise.all(liste.filter(j => !j.sheet).map(j => db.doc('journal/' + j.id).update({ sheet: true }).catch(() => {})));
+    S.sheet = { etat: 'ok' };
+  } catch (e) { S.sheet = { etat: 'erreur', msg: erreurSheet(e) }; }
+  render();
+}
+
+async function majBase(id, val) {
+  const s = S.seances.find(x => tousExos(x).some(e => e.id === id)); if (!s) return;
+  const n = JSON.parse(JSON.stringify(s)), kg = Number(val.replace(',', '.'));
+  tousExos(n).filter(e => e.id === id).forEach(e => {
+    if (e.t === 'vague') e.ajust = kg || 0; else e.base = val.trim() === '' ? null : kg;
+  });
+  try { await db.doc('seances/' + s.id).set(n); } catch { toast('Charge non enregistrée.'); }
+}
+
+/* ---- Événements ---- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if (d.vue) { S.vue = d.vue; S.annuler = false; try { history.replaceState(null, '', '#' + d.vue); } catch {} render(); scrollTo(0, 0); }
+  else if (d.ouvrir) ouvrir(d.ouvrir);
+  else if (d.fermer) { S.ouverte = null; S.bilan = null; render(); scrollTo(0, 0); }
+  else if (d.st) {
+    marque();
+    const s = S.brouillon.vals[d.exo].series[d.i];
+    s.st = s.st === d.st ? null : d.st;
+    if (s.st && s.st !== 'rate' && Number(s.reps) < s.cible) s.reps = s.cible;
+    if (s.st === 'rate' && Number(s.reps) >= s.cible) s.reps = s.cible - 1;
+    recale(d.exo); ecrire('brouillon', S.brouillon); render();
+  }
+  else if (d.tout) { marque(); S.brouillon.vals[d.tout].series.filter(s => !s.recul).forEach(s => { s.st = 'ok'; s.reps = s.cible; }); recale(d.tout); ecrire('brouillon', S.brouillon); render(); }
+  else if (d.terminer) terminer();
+  else if (d.annuler === '1') { S.annuler = true; render(); }
+  else if (d.annuler === '2') annulerDerniere();
+  else if (d.sheet) syncSheet();
+});
+
+document.addEventListener('input', e => {
+  const t = e.target, d = t.dataset;
+  if (d.champ) {
+    marque();
+    const s = S.brouillon.vals[d.exo].series[d.i]; s[d.champ] = t.value;
+    if (d.champ === 'reps' && Number(t.value) < s.cible) {
+      s.st = 'rate';
+      t.closest('.serie').querySelectorAll('[data-st]').forEach(b => b.setAttribute('aria-pressed', b.dataset.st === 'rate'));
+    }
+    if (d.champ === 'kg') { s.touche = true; const b = document.getElementById(`bar-${d.exo}-${d.i}`); if (b) b.innerHTML = ligneDisques(t.value.replace(',', '.')); }
+    recale(d.exo); differe = true;
+    ecrire('brouillon', S.brouillon);
+  }
+});
+
+document.addEventListener('change', e => {
+  const t = e.target, d = t.dataset;
+  if (d.fait) { marque(); S.brouillon.vals[d.fait].fait = t.checked; ecrire('brouillon', S.brouillon); }
+  else if (t.id === 'date-seance') { S.brouillon.date = t.value && t.value <= jourLocal(new Date()) ? t.value : null; ecrire('brouillon', S.brouillon); }
+  else if (t.id === 'match') { S.brouillon.match = t.checked; ecrire('brouillon', S.brouillon); }
+  else if (t.id === 'exo-choix') { S.exoId = t.value; render(); }
+  else if (d.base) majBase(d.base, t.value);
+  else if (d.rm) {
+    const n = { ...S.rm }; if (t.value.trim()) n[d.rm] = Number(t.value.replace(',', '.')); else delete n[d.rm];
+    db.doc('profil/rm').set(n).catch(() => toast('RM non enregistré.'));
+  }
+});
+
+document.addEventListener('focusout', () => setTimeout(() => {
+  if (differe && document.activeElement?.tagName !== 'INPUT') { differe = false; render(); }
+}, 0));
+
+document.addEventListener('pointermove', e => {
+  const svg = e.target.closest?.('#graph svg'); if (!svg || !S.geo) return;
+  const r = svg.getBoundingClientRect(), mx = (e.clientX - r.left) * S.W / r.width;
+  const p = S.geo.reduce((a, g) => Math.abs(g.x - mx) < Math.abs(a.x - mx) ? g : a);
+  const c = document.getElementById('curseur'), b = document.getElementById('bulle');
+  c.setAttribute('cx', p.x); c.setAttribute('cy', p.y);
+  b.hidden = false; b.textContent = `${dateFr(p.p.d)} · ${p.p.v} kg (${nb(p.p.kg)} × ${p.p.reps})`;
+  const px = 10 + p.x * r.width / S.W;
+  b.style.left = Math.min(Math.max(px, 90), r.width - 70) + 'px'; b.style.top = (10 + p.y * r.height / S.H) + 'px';
+});
+
+/* ---- Base de données : Supabase, copie locale et file d'attente hors ligne ---- */
+/* La clé « publishable » est faite pour être publique : sans connexion, les tables (protégées par RLS) ne renvoient rien. */
+const SB = { url: 'https://waqujpxiatalnjqkdmaf.supabase.co', key: 'sb_publishable_Y5xbFvgAGs3VbgeKo5lQ6Q_srfTd9CT' };
+const TABLES = ['seances', 'journal', 'profil'];
+const sess = { get: () => lire('sb_session'), set: v => ecrire('sb_session', v) };
+
+async function authFetch(chemin, corps) {
+  const r = await fetch(`${SB.url}/auth/v1/${chemin}`, { method: 'POST', headers: { apikey: SB.key, 'Content-Type': 'application/json' }, body: JSON.stringify(corps) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.msg || j.error_description || j.error || 'Connexion refusée');
+  return j;
+}
+const garde = j => sess.set({ access: j.access_token, refresh: j.refresh_token, exp: Date.now() + (j.expires_in - 60) * 1000 });
+async function connexion(email, mdp) { garde(await authFetch('token?grant_type=password', { email, password: mdp })); }
+
+async function jeton() {
+  const s = sess.get(); if (!s) throw { auth: true };
+  if (Date.now() < s.exp) return s.access;
+  try { const j = await authFetch('token?grant_type=refresh_token', { refresh_token: s.refresh }); garde(j); return j.access_token; }
+  catch (e) { if (e instanceof TypeError) throw e; sess.set(null); throw { auth: true }; } // TypeError = pas de réseau : on garde la session
+}
+
+async function rest(methode, table, requete, corps, entetes) {
+  const t = await jeton();
+  const r = await fetch(`${SB.url}/rest/v1/${table}${requete || ''}`, { method: methode, headers: { apikey: SB.key, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json', ...entetes }, body: corps ? JSON.stringify(corps) : undefined });
+  if (!r.ok) throw Object.assign(new Error(await r.text()), { status: r.status });
+  return methode === 'GET' ? r.json() : null;
+}
+
+function creerDb() {
+  const cache = {}, ecoute = {};
+  let file = lire('outbox') || [], enCours = false, tirage = null;
+  for (const t of TABLES) { cache[t] = lire('cache_' + t) || null; ecoute[t] = []; }
+  const prevenir = t => ecoute[t].forEach(f => f());
+  const stocker = t => ecrire('cache_' + t, cache[t]);
+
+  function ecrireLocal(t, id, doc) {
+    cache[t] = cache[t] || {};
+    if (doc === null) delete cache[t][id]; else cache[t][id] = doc;
+    stocker(t); prevenir(t);
+  }
+  function mettreEnFile(t, id, doc) {
+    file = file.filter(o => !(o.t === t && o.id === id));
+    file.push({ t, id, doc }); ecrire('outbox', file);
+    vider();
+  }
+  async function vider() {
+    if (enCours || !sess.get()) return;
+    enCours = true;
+    try {
+      while (file.length) {
+        const o = file[0];
+        if (o.doc === null) await rest('DELETE', o.t, `?id=eq.${encodeURIComponent(o.id)}`);
+        else await rest('POST', o.t, '?on_conflict=id', { id: o.id, data: o.doc }, { Prefer: 'resolution=merge-duplicates,return=minimal' });
+        file = file.filter(x => x !== o); ecrire('outbox', file);
+      }
+    } catch (e) { if (e?.auth) { S.login = true; render(); } /* sinon : hors ligne, on réessaiera */ }
+    enCours = false;
+  }
+  async function tirer() {
+    if (tirage) return tirage;
+    tirage = (async () => {
+      await vider();
+      if (file.length) return; // des écritures attendent : on ne les écrase pas
+      for (const t of TABLES) {
+        const lignes = await rest('GET', t, '?select=id,data');
+        const n = Object.fromEntries(lignes.map(l => [l.id, l.data]));
+        if (JSON.stringify(n) !== JSON.stringify(cache[t])) { cache[t] = n; stocker(t); prevenir(t); }
+        else if (cache[t] === null) { cache[t] = n; stocker(t); prevenir(t); }
+      }
+    })().catch(e => { if (e?.auth) { S.login = true; render(); } }).finally(() => { tirage = null; });
+    return tirage;
+  }
+
+  const docRef = (t, id) => ({
+    set: async d => { ecrireLocal(t, id, JSON.parse(JSON.stringify(d))); mettreEnFile(t, id, cache[t][id]); },
+    update: async champs => { const d = { ...(cache[t]?.[id] || {}), ...champs }; ecrireLocal(t, id, d); mettreEnFile(t, id, d); },
+    delete: async () => { ecrireLocal(t, id, null); mettreEnFile(t, id, null); },
+    onSnapshot(cb) { const f = () => cb({ id, data: () => cache[t]?.[id] }); ecoute[t].push(f); if (cache[t]) f(); }
+  });
+  const collection = t => {
+    let champ = null, sens = 1, max = Infinity;
+    const ref = {
+      orderBy(c, dir) { champ = c; sens = dir === 'desc' ? -1 : 1; return ref; },
+      limit(n) { max = n; return ref; },
+      doc: id => docRef(t, id),
+      onSnapshot(cb) {
+        const f = () => {
+          let docs = Object.entries(cache[t] || {}).map(([id, d]) => ({ id, data: () => d }));
+          if (champ) docs.sort((a, b) => (a.data()[champ] > b.data()[champ] ? 1 : a.data()[champ] < b.data()[champ] ? -1 : 0) * sens);
+          cb({ docs: docs.slice(0, max) });
+        };
+        ecoute[t].push(f); if (cache[t]) f();
+      }
+    };
+    return ref;
+  };
+
+  addEventListener('online', tirer);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') tirer(); });
+  setTimeout(tirer, 0);
+  return { collection, doc: chemin => { const [t, id] = chemin.split('/'); return docRef(t, id); }, tirer };
+}
+
+function vueLogin() {
+  return `<div class="vide"><h2>Connexion</h2><p class="muted">Une seule fois : l'appli reste connectée ensuite.</p>
+    <form id="form-login" class="stack">
+      <input class="num" style="width:100%;text-align:left" type="email" name="email" autocomplete="username" placeholder="Adresse mail" aria-label="Adresse mail" required>
+      <input class="num" style="width:100%;text-align:left" type="password" name="mdp" autocomplete="current-password" placeholder="Mot de passe" aria-label="Mot de passe" required>
+      <button class="btn main" type="submit">Se connecter</button>
+      ${S.loginErr ? `<p class="small" style="color:var(--bad)" role="alert">${esc(S.loginErr)}</p>` : ''}
+    </form></div>`;
+}
+document.addEventListener('submit', async e => {
+  if (e.target.id !== 'form-login') return;
+  e.preventDefault();
+  const f = new FormData(e.target);
+  document.activeElement?.blur?.();
+  S.loginErr = 'Connexion…'; render();
+  try { await connexion(String(f.get('email')).trim(), String(f.get('mdp'))); location.reload(); }
+  catch (err) { S.loginErr = err instanceof TypeError ? 'Pas de réseau : connecte-toi une première fois avec internet.' : 'Adresse ou mot de passe incorrect.'; render(); }
+});
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+
+/* ---- Démarrage ---- */
+(async () => {
+  if (['seance', 'progres', 'charges'].includes(location.hash.slice(1))) S.vue = location.hash.slice(1);
+  render();
+  if (!sess.get()) { S.login = true; render(); return; }
+  db = creerDb();
+  let prets = 0; const pret = () => { if (++prets === 3) S.charge = true; };
+  const once = () => { let f = false; return () => { if (!f) { f = true; pret(); } }; };
+  const a = once(), b = once(), c = once();
+  const err = () => toast('Connexion perdue. Recharge la page.');
+  db.collection('seances').orderBy('ordre').onSnapshot(q => { S.seances = q.docs.map(x => ({ id: x.id, ...x.data() })); a(); render(); }, err);
+  db.collection('journal').orderBy('date', 'desc').limit(400).onSnapshot(q => { S.journal = q.docs.map(x => ({ id: x.id, ...x.data() })); b(); render(); }, err);
+  db.doc('profil/rm').onSnapshot(d => { S.rm = d.data() || {}; c(); render(); }, err);
+})();
+}
+</script>
+
+</body></html>
